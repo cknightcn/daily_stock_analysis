@@ -60,7 +60,7 @@ def _cfg(**kwargs) -> Config:
         anthropic_api_keys=[],
         anthropic_model="claude-sonnet-4-6",
         openai_api_keys=[],
-        openai_model="gpt-5.5",
+        openai_model="gpt-6.1-sol",
         openai_base_url=None,
         openai_vision_model=None,
         deepseek_api_keys=[],
@@ -135,7 +135,7 @@ class TestGetApiKeysForModel:
 
     def test_returns_anthropic_keys_for_anthropic_model(self):
         cfg = _cfg(anthropic_api_keys=[_ANTHROPIC_KEY], openai_api_keys=[_OPENAI_KEY])
-        keys = _get_api_keys_for_model("anthropic/claude-3-5-sonnet-20241022", cfg)
+        keys = _get_api_keys_for_model("anthropic/claude-sonnet-4-6", cfg)
         assert _ANTHROPIC_KEY in keys
 
     def test_returns_openai_keys_for_openai_model(self):
@@ -385,6 +385,13 @@ class TestParseCodesFromText:
 
 
 class TestParseItemsFromText:
+    def test_keeps_asx_suffix_codes(self):
+        text = (
+            '[{"code":"BHP.AX","name":"BHP"},{"code":"a2m.ax","name":"a2 Milk"},'
+            '{"code":"A200.AX","name":"ETF"},{"code":"TOOLONG7.AX"},{"code":"B-H.AX"}]'
+        )
+        assert [i[0] for i in _parse_items_from_text(text)] == ["BHP.AX", "A2M.AX", "A200.AX"]
+
     def test_parses_new_format(self):
         text = '[{"code":"600519","name":"贵州茅台","confidence":"high"},{"code":"00700","name":"腾讯控股","confidence":"medium"}]'
         items = _parse_items_from_text(text)
